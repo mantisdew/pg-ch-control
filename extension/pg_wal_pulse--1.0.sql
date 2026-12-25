@@ -1,0 +1,4 @@
+CREATE FUNCTION get_wal_lsn()
+RETURNS pg_lsn
+AS 'MODULE_PATHNAME', 'get_wal_lsn'
+LANGUAGE C STRICT;

@@ -1,0 +1,4 @@
+comment = 'Real-time WAL and lock telemetry extension'
+default_version = '1.0'
+module_pathname = '$libdir/pg_wal_pulse'
+relocatable = true
