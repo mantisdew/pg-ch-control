@@ -27,17 +27,26 @@ pg-ch-control/
 ├── infra/                  # Terraform Kubernetes modules (Postgres StatefulSet + ClickHouse)
 ├── control-plane/          # FastAPI control plane API + pytest smoke tests
 └── .github/workflows/      # GitHub Actions CI pipeline (C++ build, Terraform validate, pytest)
+
 Quickstart
+
 Prerequisites
+
 Docker Desktop (Linux containers)
 kind, kubectl, terraform
 Python 3.11+
+
 1. Build the Custom PostgreSQL C++ Extension Image
+
 docker build -t pg-wal-pulse:16 ./extension
+
 2. Spin Up the Local Kubernetes Cluster & Load Image
+
 kind create cluster --name pg-ch-cluster
 kind load docker-image pg-wal-pulse:16 --name pg-ch-cluster
+
 3. Provision Postgres + ClickHouse via Terraform
+
 cd infra
 terraform init
 terraform apply -auto-approve
@@ -56,7 +65,9 @@ kubectl exec -it deploy/clickhouse -n pg-ch -- clickhouse-client --password clic
 Teardown when finished:
 
 terraform destroy -auto-approve
+
 4. Run the FastAPI Control Plane
+
 cd control-plane
 python -m venv .venv
 # Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate
@@ -78,6 +89,8 @@ Sample GET /clusters/alpha/metrics Response:
   "wal_bytes_delta": 262144,
   "active_lock_waits": 0
 }
+
 5. Run Automated Tests
+
 cd control-plane
 pytest -v
