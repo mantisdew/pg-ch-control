@@ -1,0 +1,47 @@
+name: pg-ch-control CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-cpp-extension:
+    name: Build C++ PGXS Extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build custom Postgres 16 image with pg_wal_pulse
+        run: docker build -t pg-wal-pulse:16 ./extension
+
+  validate-terraform:
+    name: Validate Terraform IaC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.0
+      - name: Terraform Format Check
+        working-directory: ./infra
+        run: terraform fmt -check
+      - name: Terraform Init & Validate
+        working-directory: ./infra
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  test-control-plane:
+    name: Test FastAPI Control Plane
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies & run pytest
+        working-directory: ./control-plane
+        run: |
+          pip install -r requirements.txt
+          pytest -v
